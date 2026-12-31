@@ -2,7 +2,7 @@ import { ChangeEvent, useState, SubmitEvent } from "react";
 import { Plus } from "lucide-react";
 
 type TaskFormProps = {
-  onCreateTask: (title: string) => void;
+  onCreateTask: (title: string) => Promise<boolean>;
 };
 
 export const TaskForm = ({ onCreateTask }: TaskFormProps) => {
@@ -10,10 +10,14 @@ export const TaskForm = ({ onCreateTask }: TaskFormProps) => {
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setTaskTitle(event.target.value);
   };
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onCreateTask(taskTitle);
-    setTaskTitle("");
+
+    const success = await onCreateTask(taskTitle.trim());
+
+    if (success) {
+      setTaskTitle("");
+    }
   };
 
   return (
